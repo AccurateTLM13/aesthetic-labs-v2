@@ -1,0 +1,5 @@
+{
+  "name": "aesthetic labs v2",
+  "description": "A universal style replication tool. Extract style DNA from any image into a JSON spec and reproduce it on new subjects using Gemini 3 Pro.",
+  "requestFramePermissions": []
+}
