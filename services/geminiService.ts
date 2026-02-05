@@ -1,6 +1,7 @@
 import { GoogleGenAI, HarmCategory, HarmBlockThreshold } from "@google/genai";
 import { NANO_BANANA_SYSTEM_PROMPT } from "../constants";
 import { StyleAnalysis, AspectRatio, ImageSize } from "../types";
+import { normalizeStyleAnalysis } from '../utils/styleAnalysis';
 
 export interface ImageInput {
   base64: string;
@@ -119,7 +120,8 @@ export const analyzeImageStyle = async (images: ImageInput[], focusDetails?: str
 
     // Sanitize in case of markdown blocks
     const cleanText = text.replace(/```json/g, "").replace(/```/g, "").trim();
-    return JSON.parse(cleanText) as StyleAnalysis;
+    const parsed = JSON.parse(cleanText);
+    return normalizeStyleAnalysis(parsed);
 
   } catch (error) {
     console.error("Error analyzing image style:", error);

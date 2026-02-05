@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { generateStyledImage, editImage, ImageInput } from '../services/geminiService';
 import { StyleAnalysis, AspectRatio, ImageSize } from '../types';
 
@@ -6,6 +6,8 @@ interface ImageGeneratorProps {
   styleSpec: StyleAnalysis | null;
   onImageGenerated: () => void;
 }
+
+const MAX_HISTORY_ITEMS = 20;
 
 interface GeneratedItem {
     id: string;
@@ -46,13 +48,27 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({ styleSpec, onIma
 
   const currentImage = history.length > 0 ? history[currentIndex] : null;
 
+
+  useEffect(() => {
+    return () => {
+      if (sourcePreview) {
+        URL.revokeObjectURL(sourcePreview);
+      }
+    };
+  }, [sourcePreview]);
+
   const handleSourceImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
 
       const reader = new FileReader();
       reader.onloadend = () => {
-          setSourcePreview(URL.createObjectURL(file));
+          setSourcePreview((previousPreview) => {
+              if (previousPreview) {
+                URL.revokeObjectURL(previousPreview);
+              }
+              return URL.createObjectURL(file);
+          });
           setSourceImage({
               base64: (reader.result as string).split(',')[1],
               mimeType: file.type
@@ -102,7 +118,7 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({ styleSpec, onIma
           timestamp: Date.now()
       };
       
-      setHistory(prev => [newItem, ...prev]);
+      setHistory(prev => [newItem, ...prev].slice(0, MAX_HISTORY_ITEMS));
       setCurrentIndex(0); 
       onImageGenerated(); // Trigger cost update
     } catch (error) {
@@ -128,7 +144,7 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({ styleSpec, onIma
               timestamp: Date.now()
           };
 
-          setHistory(prev => [newItem, ...prev]);
+          setHistory(prev => [newItem, ...prev].slice(0, MAX_HISTORY_ITEMS));
           setCurrentIndex(0);
           setEditPrompt('');
           setEditMode(false);
@@ -275,7 +291,7 @@ export const ImageGenerator: React.FC<ImageGeneratorProps> = ({ styleSpec, onIma
                                <p className="text-gray-500 text-[10px]">Click to change</p>
                            </div>
                            <button 
-                                onClick={(e) => { e.stopPropagation(); setSourceImage(null); setSourcePreview(null); }}
+                                onClick={(e) => { e.stopPropagation(); setSourceImage(null); setSourcePreview((previousPreview) => { if (previousPreview) URL.revokeObjectURL(previousPreview); return null; }); }}
                                 className="text-gray-500 hover:text-red-400 p-2"
                            >
                                ✕
