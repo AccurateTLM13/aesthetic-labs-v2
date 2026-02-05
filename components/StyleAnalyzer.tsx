@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { analyzeImageStyle, ImageInput } from '../services/geminiService';
 import { StyleAnalysis } from '../types';
 
@@ -21,6 +21,17 @@ export const StyleAnalyzer: React.FC<StyleAnalyzerProps> = ({ onAnalysisComplete
   const [focusDetails, setFocusDetails] = useState('');
   
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    previewsRef.current = previews;
+  }, [previews]);
+
+  useEffect(() => {
+    return () => {
+      previewsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   // Estimation Constants (Approximate)
   const COST_PER_ANALYSIS = 0.015; // Gemini 1.5/3 Pro Vision estimate
@@ -67,6 +78,7 @@ export const StyleAnalyzer: React.FC<StyleAnalyzerProps> = ({ onAnalysisComplete
 
   const handleClearImages = (e: React.MouseEvent) => {
       e.stopPropagation();
+      previews.forEach((url) => URL.revokeObjectURL(url));
       setPreviews([]);
       setImageInputs([]);
   };

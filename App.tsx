@@ -27,9 +27,9 @@ function App() {
   useEffect(() => {
     const checkKey = async () => {
       try {
-        if ((window as any).aistudio) {
+        if (window.aistudio) {
           setIsAIStudio(true);
-          const hasKey = await (window as any).aistudio.hasSelectedApiKey();
+          const hasKey = await window.aistudio.hasSelectedApiKey();
           setHasApiKey(hasKey);
         } else {
           // Check LocalStorage via service
@@ -47,8 +47,8 @@ function App() {
 
   const handleSelectKey = async () => {
     try {
-      if ((window as any).aistudio) {
-        await (window as any).aistudio.openSelectKey();
+      if (window.aistudio) {
+        await window.aistudio.openSelectKey();
         setHasApiKey(true);
       }
     } catch (e) {
